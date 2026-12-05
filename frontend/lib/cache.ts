@@ -4,9 +4,19 @@
  */
 
 import { Student } from "./api";
+import { getActiveBatchPrefix } from "./batches";
 
-const CACHE_PREFIX = "vtu_cache_student_";
-const STUDENTS_LIST_KEY = "vtu_cache_students_list";
+function getBatchScope(): string {
+  return getActiveBatchPrefix() || "default";
+}
+
+function getStudentCacheKey(usn: string): string {
+  return `vtu_cache_${getBatchScope()}_student_${usn.trim().toUpperCase()}`;
+}
+
+function getStudentsListKey(): string {
+  return `vtu_cache_${getBatchScope()}_students_list`;
+}
 
 export interface CachedItem<T> {
   data: T;
@@ -19,7 +29,7 @@ export interface CachedItem<T> {
 export function cacheStudent(student: Student): void {
   if (typeof window === "undefined" || !student?.usn) return;
   try {
-    const key = `${CACHE_PREFIX}${student.usn.toUpperCase()}`;
+    const key = getStudentCacheKey(student.usn);
     const payload: CachedItem<Student> = {
       data: student,
       timestamp: Date.now(),
@@ -36,7 +46,7 @@ export function cacheStudent(student: Student): void {
 export function getCachedStudent(usn: string): { student: Student; timestamp: number } | null {
   if (typeof window === "undefined" || !usn) return null;
   try {
-    const key = `${CACHE_PREFIX}${usn.trim().toUpperCase()}`;
+    const key = getStudentCacheKey(usn);
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed: CachedItem<Student> = JSON.parse(raw);
@@ -64,7 +74,7 @@ export function cacheStudentsList(students: Student[]): void {
       data: lightweightList,
       timestamp: Date.now(),
     };
-    localStorage.setItem(STUDENTS_LIST_KEY, JSON.stringify(payload));
+    localStorage.setItem(getStudentsListKey(), JSON.stringify(payload));
   } catch (err) {
     console.warn("Could not cache students directory:", err);
   }
@@ -76,7 +86,7 @@ export function cacheStudentsList(students: Student[]): void {
 export function getCachedStudentsList(): { students: Student[]; timestamp: number } | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(STUDENTS_LIST_KEY);
+    const raw = localStorage.getItem(getStudentsListKey());
     if (!raw) return null;
     const parsed: CachedItem<Student[]> = JSON.parse(raw);
     return {

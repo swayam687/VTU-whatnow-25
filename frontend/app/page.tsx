@@ -66,6 +66,12 @@ import PixelAvatarModal from "../components/PixelAvatarModal";
 import StudentDetailModal, { OriginRect } from "../components/StudentDetailModal";
 import ConsentBanner from "../components/ConsentBanner";
 import PrivacySettingsModal from "../components/PrivacySettingsModal";
+import BatchGateModal from "../components/BatchGateModal";
+import {
+  BatchConfig,
+  getActiveBatchConfig,
+  setActiveBatchPrefix,
+} from "../lib/batches";
 import { sfx } from "../lib/sfx";
 import CountUp from "../components/CountUp";
 import BlurText from "../components/BlurText";
@@ -89,6 +95,19 @@ export default function Dashboard() {
   const [studentSession, setStudentSession] = useState<AuthSession | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
+
+  // Federated Batch Routing state (1RM25 Seniors vs 1RM26 Juniors)
+  const [activeBatch, setActiveBatch] = useState<BatchConfig | null>(null);
+  const [isBatchGateOpen, setIsBatchGateOpen] = useState(false);
+
+  useEffect(() => {
+    const existing = getActiveBatchConfig();
+    if (existing) {
+      setActiveBatch(existing);
+    } else {
+      setIsBatchGateOpen(true);
+    }
+  }, []);
 
   // View state: 'dashboard' | 'academics' | 'backlogs'
   const [currentView, setCurrentView] = useState<"dashboard" | "academics" | "backlogs">("dashboard");
@@ -303,6 +322,41 @@ export default function Dashboard() {
   useEffect(() => {
     loadBranchData();
   }, []);
+
+  const handleSelectBatch = (batch: BatchConfig, enteredUsn?: string) => {
+    const prevPrefix = activeBatch?.prefix;
+    setActiveBatchPrefix(batch.prefix);
+    setActiveBatch(batch);
+    setIsBatchGateOpen(false);
+
+    if (prevPrefix !== batch.prefix) {
+      setStudents([]);
+      setToppers([]);
+      setBranchStats({});
+      setAllCollegeStudents([]);
+      setActiveBranch("ALL");
+      setBackendOnline(null);
+
+      // Clear student session if it belongs to a different batch prefix
+      if (studentSession && !studentSession.usn.toUpperCase().startsWith(batch.prefix)) {
+        clearStoredStudentSession();
+        setStudentSession(null);
+        setMyUsn("");
+      }
+    }
+
+    if (enteredUsn) {
+      setSearch(enteredUsn);
+    }
+
+    // Reload everything from the newly selected batch's backend
+    loadBranchData();
+    loadStudentsData(
+      studentSession && studentSession.usn.toUpperCase().startsWith(batch.prefix)
+        ? studentSession.token
+        : null
+    );
+  };
 
   // Auto-recovery polling when Render free tier backend is spinning up from cold sleep
   useEffect(() => {
@@ -586,6 +640,8 @@ export default function Dashboard() {
           studentSession={studentSession}
           onOpenAuth={() => setIsAuthModalOpen(true)}
           onSignOut={handleSignOut}
+          activeBatch={activeBatch}
+          onOpenBatchGate={() => setIsBatchGateOpen(true)}
         />
       </div>
 
@@ -594,9 +650,11 @@ export default function Dashboard() {
         {backendOnline === false && (
           <div className="bg-amber-50 border border-amber-200 dark:bg-amber-950/40 dark:border-amber-800/60 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-900 dark:text-amber-200 text-xs shadow-sm">
             <div>
-              <p className="font-bold text-xs sm:text-sm">Server Offline</p>
+              <p className="font-bold text-xs sm:text-sm">
+                Waking up {activeBatch ? activeBatch.label : "Batch"} server...
+              </p>
               <p className="opacity-80 mt-0.5">
-                Connecting to backend API... check if your Render service is waking up.
+                Connecting to {activeBatch?.prefix || "backend"} API... free-tier Render services take ~30s on cold start.
               </p>
             </div>
             <button
@@ -621,6 +679,7 @@ export default function Dashboard() {
           <AcademicHub
             studentSession={studentSession}
             isObsidian={isObsidian}
+            batchConfig={activeBatch}
           />
         )}
 
@@ -958,7 +1017,7 @@ export default function Dashboard() {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search student name or USN (e.g. 1RM25CS..., 1RM25CD...)"
+                  placeholder={`Search student name or USN (e.g. ${activeBatch?.prefix || "1RM25"}CS..., ${activeBatch?.prefix || "1RM25"}CD...)`}
                   className={`w-full h-9 pl-9 pr-24 sm:pr-28 rounded-xl border text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                     isObsidian
                       ? "bg-slate-950 border-slate-800 text-white placeholder-slate-500"
@@ -1575,6 +1634,16 @@ export default function Dashboard() {
           }}
         />
       )}
+
+      {/* Federated USN Prefix / Batch Gate Modal */}
+      <BatchGateModal
+        isOpen={isBatchGateOpen}
+        canClose={Boolean(activeBatch)}
+        currentBatch={activeBatch}
+        isObsidian={isObsidian}
+        onSelectBatch={handleSelectBatch}
+        onClose={() => setIsBatchGateOpen(false)}
+      />
     </div>
   );
 }

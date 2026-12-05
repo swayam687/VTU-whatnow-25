@@ -22,6 +22,7 @@ import {
   IconShield,
 } from "./Icons";
 import { sfx } from "../lib/sfx";
+import { BatchConfig } from "../lib/batches";
 
 interface StudentSession {
   usn: string;
@@ -35,9 +36,10 @@ interface StudentSession {
 interface AcademicHubProps {
   studentSession: StudentSession | null;
   isObsidian?: boolean;
+  batchConfig?: BatchConfig | null;
 }
 
-export default function AcademicHub({ studentSession, isObsidian = false }: AcademicHubProps) {
+export default function AcademicHub({ studentSession, isObsidian = false, batchConfig = null }: AcademicHubProps) {
   // Dedicated 2-tab view: Notes & PYQs Hub vs Official VTU Circulars & Deadlines
   const [activeTab, setActiveTab] = useState<"resources" | "circulars">("resources");
 
@@ -261,13 +263,15 @@ export default function AcademicHub({ studentSession, isObsidian = false }: Acad
       }`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
               <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border ${
-                isObsidian
+                batchConfig?.juniorsAcademia
+                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                  : isObsidian
                   ? "bg-cyan-500/10 text-cyan-400 border-cyan-500/20"
                   : "bg-indigo-50 text-indigo-700 border-indigo-200"
               }`}>
-                Academic Intelligence
+                {batchConfig?.juniorsAcademia ? "Juniors '26 Academia" : "Academic Intelligence"}
               </span>
               {studentSession && (
                 <span className="text-xs text-slate-400 font-mono">
@@ -276,10 +280,12 @@ export default function AcademicHub({ studentSession, isObsidian = false }: Acad
               )}
             </div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              VTU Academic Hub
+              {batchConfig?.juniorsAcademia ? "1RM26 Juniors Academic Hub" : "VTU Academic Hub"}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              Syllabus notes, previous year question papers (PYQs), and verified official VTU circulars.
+              {batchConfig?.juniorsAcademia
+                ? "Curated 1st-year Physics & Chemistry Cycle notes, PYQs, and VTU notifications for the 2026 batch."
+                : "Syllabus notes, previous year question papers (PYQs), and verified official VTU circulars."}
             </p>
           </div>
 
@@ -327,6 +333,77 @@ export default function AcademicHub({ studentSession, isObsidian = false }: Acad
           </div>
         </div>
       </div>
+
+      {batchConfig?.juniorsAcademia && (
+        <div
+          className={`p-4 sm:p-5 rounded-3xl border ${
+            isObsidian
+              ? "bg-emerald-950/20 border-emerald-500/25 text-slate-100"
+              : "bg-emerald-50/70 border-emerald-200 text-slate-900"
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 className="text-sm font-bold flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                Juniors &apos;26 Quick-Start Kit (1st &amp; 2nd Sem)
+              </h2>
+              <p className="text-xs opacity-70">
+                Essential VTU first-year links, scheme syllabus, and official exam notifications.
+              </p>
+            </div>
+            <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 self-start sm:self-auto">
+              1RM26 Exclusive
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {[
+              {
+                title: "VTU Syllabus & Scheme",
+                desc: "1st Year P-Cycle & C-Cycle official syllabus",
+                href: "https://vtu.ac.in/en/b-e-scheme-syllabus/",
+              },
+              {
+                title: "VTU Official Circulars",
+                desc: "Exam timetables, revaluation & fee notices",
+                href: "https://vtu.ac.in/en/category/administration-circulars/",
+              },
+              {
+                title: "VTU Model Papers",
+                desc: "First-year model question paper bank",
+                href: "https://vtu.ac.in/en/model-question-papers/",
+              },
+              {
+                title: "VTU Results Portal",
+                desc: "Official VTU CBCS result portal",
+                href: "https://results.vtu.ac.in/",
+              },
+            ].map((item) => (
+              <a
+                key={item.title}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group p-3 rounded-2xl border transition-all flex items-start justify-between gap-2 ${
+                  isObsidian
+                    ? "bg-slate-950/70 border-slate-800 hover:border-emerald-500/40"
+                    : "bg-white border-emerald-200/80 hover:border-emerald-400 shadow-xs"
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="text-xs font-bold group-hover:text-emerald-400 transition-colors">
+                    {item.title}
+                  </div>
+                  <div className="text-[11px] opacity-65 mt-0.5 leading-snug">
+                    {item.desc}
+                  </div>
+                </div>
+                <IconExternalLink className="w-3.5 h-3.5 shrink-0 opacity-50 group-hover:opacity-100 mt-0.5" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ===================================================================== */}
       {/* VIEW 1: SUBJECT-CODE NOTES, MODULES & PYQS HUB */}

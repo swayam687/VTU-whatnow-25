@@ -18,6 +18,11 @@ import {
   AuthSession,
 } from "../lib/api";
 import { IconClose, IconEye, IconEyeOff } from "./Icons";
+import {
+  getActiveBatchPrefix,
+  getBatchByPrefix,
+  setActiveBatchPrefix,
+} from "../lib/batches";
 
 interface StudentAuthModalProps {
   isOpen: boolean;
@@ -186,14 +191,21 @@ export default function StudentAuthModal({
   initialUsn = "",
 }: StudentAuthModalProps) {
   // Smart USN Pre-filling:
-  // On first visit: '1RM25'
-  // On returning visit: saved 'last_usn' from localStorage
+  // Uses active batch prefix (1RM25 or 1RM26), or saved 'last_usn' if it belongs to the active batch
   const getInitialUsn = () => {
+    const activePrefix = getActiveBatchPrefix();
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("last_usn");
-      if (saved && saved.trim()) return saved.trim().toUpperCase();
+      if (saved && saved.trim()) {
+        const cleanSaved = saved.trim().toUpperCase();
+        if (!activePrefix || cleanSaved.startsWith(activePrefix)) {
+          return cleanSaved;
+        }
+      }
     }
-    return initialUsn && initialUsn.trim() ? initialUsn.trim().toUpperCase() : "1RM25";
+    return initialUsn && initialUsn.trim()
+      ? initialUsn.trim().toUpperCase()
+      : activePrefix || "1RM25";
   };
 
   const [mode, setMode] = useState<"auth" | "dispute">("auth");
@@ -359,6 +371,14 @@ export default function StudentAuthModal({
   const handleCheckUsn = async (candidateUsn: string, isRetry = false) => {
     const clean = candidateUsn.trim().toUpperCase();
     if (clean.length < 5) return;
+
+    // Auto-detect batch prefix (e.g. typing 1RM25... while on 1RM26) and switch backend seamlessly
+    const detectedBatch = getBatchByPrefix(clean);
+    const currentPrefix = getActiveBatchPrefix();
+    if (detectedBatch && detectedBatch.prefix !== currentPrefix) {
+      setActiveBatchPrefix(detectedBatch.prefix);
+    }
+
     setCheckingUsn(true);
     setError(null);
     try {

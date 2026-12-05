@@ -565,62 +565,62 @@ def init_db():
                 if db.query(models.StudyResource).count() == 0:
                     default_resources = [
                         models.StudyResource(
-                            subject_code="1BMATCS301",
+                            subject_code="1BMATS101",
                             module_number=0,
-                            title="Probability, Distributions & Statistics Complete Notes (2025 Scheme)",
-                            description="Covers Modular Arithmetic, Curve Fitting, Probability Distributions, Markov Chains & Hypothesis Testing.",
+                            title="Calculus and Linear Algebra (1st Sem) Complete Notes (2025 Scheme)",
+                            description="Covers Differential Calculus, Polar Curves, Linear Algebra, Eigenvalues & Matrix Operations.",
                             resource_type="notes",
                             file_url="https://drive.google.com",
                             contributor_name="Dept Topper Notes",
-                            contributed_by_usn="1RM25CS001",
+                            contributed_by_usn="1RM26CS001",
                             is_faculty=False,
                             upvotes=42,
                             is_verified=True
                         ),
                         models.StudyResource(
-                            subject_code="1BCS302",
+                            subject_code="1BPHYS102",
                             module_number=0,
-                            title="Object Oriented Programming with Java — Complete Question Bank (2025 Scheme)",
-                            description="Solved model papers & module-wise Java programs (OOP, Inheritance, Exceptions, Threads).",
+                            title="Quantum Physics and Applications — Complete Question Bank (1st/2nd Sem)",
+                            description="Solved model papers & module-wise Physics notes (Quantum Mechanics, Lasers, Fiber Optics).",
                             resource_type="pyq",
                             file_url="https://drive.google.com",
-                            contributor_name="Prof. Sharma (CSE)",
+                            contributor_name="Prof. Sharma (Physics)",
                             contributed_by_usn="faculty",
                             is_faculty=True,
                             upvotes=58,
                             is_verified=True
                         ),
                         models.StudyResource(
-                            subject_code="1BCS303",
+                            subject_code="1BCHES202",
                             module_number=1,
-                            title="Digital Design & Computer Organization Module 1: Boolean Algebra & K-Maps",
-                            description="Combinational & sequential circuits, flip-flops, and processor organization notes.",
+                            title="Applied Chemistry for Smart Systems Module 1: Sensors & Energy Systems",
+                            description="Electrochemistry, battery technologies, corrosion science, and smart polymers notes.",
                             resource_type="notes",
                             file_url="https://drive.google.com",
-                            contributor_name="Prof. Sharma (CSE)",
+                            contributor_name="Prof. Rao (Chemistry)",
                             contributed_by_usn="faculty",
                             is_faculty=True,
                             upvotes=31,
                             is_verified=True
                         ),
                         models.StudyResource(
-                            subject_code="1BCS304",
+                            subject_code="1BEIT105",
                             module_number=2,
-                            title="Operating Systems Module 2: Process Scheduling, Synchronization & Deadlocks",
-                            description="CPU scheduling algorithms, semaphores, deadlocks, and memory paging solved examples.",
+                            title="Programming in C Module 2: Arrays, Pointers, Functions & Structures",
+                            description="Solved C programming examples, dry-run traces, and lab manual programs for 1st Sem.",
                             resource_type="notes",
                             file_url="https://drive.google.com",
                             contributor_name="Akash K (CSE)",
-                            contributed_by_usn="1RM25CS012",
+                            contributed_by_usn="1RM26CS012",
                             is_faculty=False,
                             upvotes=24,
                             is_verified=True
                         ),
                         models.StudyResource(
-                            subject_code="1BCS305",
+                            subject_code="1BPLC205B",
                             module_number=0,
-                            title="Data Structures & Applications (1BCS305 / 1BCSL306) Formula Sheet & Lab Programs",
-                            description="Stacks, Queues, Linked Lists, Trees, Graphs, and Hashing C programs for Sem 3.",
+                            title="Python Programming (1BPLC205B) Formula Sheet & Lab Programs",
+                            description="Python data structures, file handling, OOP, and VTU model question bank for 1st/2nd Sem.",
                             resource_type="question_bank",
                             file_url="https://drive.google.com",
                             contributor_name="VTU Central Library Rep",
@@ -633,7 +633,7 @@ def init_db():
                     for res in default_resources:
                         db.add(res)
                     db.commit()
-                    print("✅ Seeded initial study resources (BE 2025 Scheme Sem 3).")
+                    print("✅ Seeded initial study resources (1RM26 Juniors 1st/2nd Sem).")
         except Exception as res_err:
             print(f"⚠️ Study resources seed notice: {res_err}")
 
@@ -1097,7 +1097,7 @@ async def faculty_login(
         target_id = target.id
     else:
         unscraped = db.query(Student).filter(~Student.marks.any(), Student.is_hidden == False).first()
-        target_usn = unscraped.usn if unscraped else "1RM25CS001"
+        target_usn = unscraped.usn if unscraped else "1RM26CS001"
         target_link = db.query(SemesterLink).filter(SemesterLink.is_default == True).first()
         target_portal = (target_link.url if target_link and target_link.url else settings.VTU_URL_SEM1).strip()
         target_sem = "1"
@@ -2814,7 +2814,7 @@ async def request_analytics_captcha(
             target_semester = target_sem
         else:
             sample_student = db.query(Student).first()
-            target_usn = sample_student.usn if sample_student else "1RM25CD001"
+            target_usn = sample_student.usn if sample_student else "1RM26CD001"
             portal_url = target_url
             target_id = None
             target_semester = target_sem

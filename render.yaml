@@ -31,8 +31,8 @@ services:
       # Admin panel protection password
       ADMIN_PASSWORD: admin
 
-      # Safe Playwright concurrency limit for Render 512MB free tier
-      MAX_CONCURRENT_SCRAPERS: "3"
+      # Playwright concurrency limit (5 simultaneous captcha sessions)
+      MAX_CONCURRENT_SCRAPERS: "5"
 
   # ---------- Frontend ----------
   - type: web

@@ -79,6 +79,8 @@ import {
 } from "../../components/Icons";
 import { sfx } from "../../lib/sfx";
 import Identicon from "../../components/Identicon";
+import BatchSwitcherBar from "../../components/BatchSwitcherBar";
+import { getActiveBatchPrefix } from "../../lib/batches";
 
 const QUICK_BRANCHES = [
   { code: "CS", name: "CSE" },
@@ -271,10 +273,11 @@ export default function AdminPanel() {
   const [compareLogsError, setCompareLogsError] = useState("");
 
   // Scraper configuration
+  const activeBatchPrefix = getActiveBatchPrefix() || "1RM25";
   const [mode, setMode] = useState<"single" | "range">("single");
-  const [singleUsn, setSingleUsn] = useState("1RM25CS001");
-  const [startUsn, setStartUsn] = useState("1RM25CS001");
-  const [endUsn, setEndUsn] = useState("1RM25CS060");
+  const [singleUsn, setSingleUsn] = useState(`${activeBatchPrefix}CS001`);
+  const [startUsn, setStartUsn] = useState(`${activeBatchPrefix}CS001`);
+  const [endUsn, setEndUsn] = useState(`${activeBatchPrefix}CS060`);
   const [selectedSemesterLinkId, setSelectedSemesterLinkId] = useState<number | null>(null);
   const [customUrl, setCustomUrl] = useState("");
   const [useCustomUrl, setUseCustomUrl] = useState(false);
@@ -1215,9 +1218,10 @@ export default function AdminPanel() {
 
   const handleQuickBranch = (code: string) => {
     sfx.playClick();
-    setStartUsn(`1RM25${code}001`);
-    setEndUsn(`1RM25${code}060`);
-    setSingleUsn(`1RM25${code}001`);
+    const prefix = getActiveBatchPrefix() || "1RM25";
+    setStartUsn(`${prefix}${code}001`);
+    setEndUsn(`${prefix}${code}060`);
+    setSingleUsn(`${prefix}${code}001`);
   };
 
   const insightsByUsn = useMemo(() => {
@@ -1342,6 +1346,7 @@ export default function AdminPanel() {
           </Link>
 
           <div className="flex items-center gap-2">
+            <BatchSwitcherBar />
             <button
               type="button"
               onClick={handleToggleTheme}

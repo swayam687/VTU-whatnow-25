@@ -7,6 +7,7 @@ import { IconInstallApp, IconKey, IconShield } from "./Icons";
 import { DownloadIcon, type DownloadIconHandle } from "@animateicons/react/lucide";
 import InstallAppModal from "./InstallAppModal";
 import { AuthSession } from "../lib/api";
+import { BatchConfig } from "../lib/batches";
 
 interface NavbarProps {
   currentView?: "dashboard" | "academics" | "backlogs";
@@ -16,6 +17,8 @@ interface NavbarProps {
   studentSession?: AuthSession | null;
   onOpenAuth?: () => void;
   onSignOut?: () => void;
+  activeBatch?: BatchConfig | null;
+  onOpenBatchGate?: () => void;
 }
 
 export default function Navbar({
@@ -26,6 +29,8 @@ export default function Navbar({
   studentSession,
   onOpenAuth,
   onSignOut,
+  activeBatch,
+  onOpenBatchGate,
 }: NavbarProps) {
   const [muted, setMuted] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
@@ -89,15 +94,35 @@ export default function Navbar({
               <span className="font-extrabold text-sm sm:text-lg tracking-tight">
                 VTU <span className={isObsidian ? "text-cyan-400" : "text-blue-600"}>WhatNow</span>
               </span>
-              <span
-                className={`hidden md:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                  isObsidian
-                    ? "bg-slate-900 text-slate-300 border-slate-800"
-                    : "bg-slate-100 text-slate-600 border-slate-200"
-                }`}
-              >
-                Results Explorer
-              </span>
+              {activeBatch && onOpenBatchGate ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    sfx.playMechanicalClick();
+                    onOpenBatchGate();
+                  }}
+                  title="Switch USN Batch (Seniors / Juniors)"
+                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all hover:scale-105 ${
+                    activeBatch.role === "juniors"
+                      ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                      : "bg-blue-500/15 text-blue-400 border-blue-500/30"
+                  }`}
+                >
+                  <span className="font-mono">{activeBatch.prefix}</span>
+                  <span className="hidden sm:inline">· {activeBatch.shortLabel}</span>
+                </button>
+              ) : (
+                <span
+                  className={`hidden md:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                    isObsidian
+                      ? "bg-slate-900 text-slate-300 border-slate-800"
+                      : "bg-slate-100 text-slate-600 border-slate-200"
+                  }`}
+                >
+                  Results Explorer
+                </span>
+              )}
             </div>
             <p className="hidden md:block text-[11px] opacity-60 -mt-0.5">
               Semester marks, leaderboards &amp; subject analytics

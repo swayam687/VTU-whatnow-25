@@ -24,6 +24,7 @@ import Identicon from "../../components/Identicon";
 import StudentCard from "../../components/StudentCard";
 import DenseStudentTable from "../../components/DenseStudentTable";
 import StudentDetailModal, { OriginRect } from "../../components/StudentDetailModal";
+import BatchSwitcherBar from "../../components/BatchSwitcherBar";
 import BranchTabs from "../../components/BranchTabs";
 import CampusGraph from "../../components/CampusGraph";
 import BacklogMatrix from "../../components/BacklogMatrix";
@@ -605,6 +606,7 @@ export default function FacultyPortalPage() {
 
           {/* Header Action Tools */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <BatchSwitcherBar />
             {/* Live Refresh Data Button */}
             <button
               onClick={handleRefreshData}

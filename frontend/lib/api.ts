@@ -1,8 +1,16 @@
+import { getActiveBatchConfig } from "./batches";
+
 const DEFAULT_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export function getApiBase(): string {
+  if (typeof window !== "undefined") {
+    const activeBatch = getActiveBatchConfig();
+    if (activeBatch?.apiUrl) {
+      return activeBatch.apiUrl.replace(/\/+$/, "");
+    }
+  }
   if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL;
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
   }
   if (typeof window !== "undefined") {
     const host = window.location.hostname || "localhost";
