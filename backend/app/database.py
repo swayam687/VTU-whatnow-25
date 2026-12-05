@@ -9,6 +9,10 @@ db_url = settings.DATABASE_URL
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
 
+# Strip Prisma-specific ?pgbouncer=true query param if pasted from Supabase dashboard
+if "pgbouncer=true" in db_url:
+    db_url = db_url.replace("?pgbouncer=true&", "?").replace("&pgbouncer=true", "").replace("?pgbouncer=true", "")
+
 # Ensure the right driver is targeted if generic postgresql:// is provided
 if db_url.startswith("postgresql://") and not db_url.startswith("postgresql+"):
     try:

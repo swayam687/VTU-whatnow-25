@@ -46,8 +46,7 @@ function getDefault1RM25Url(): string {
 function getDefault1RM26Url(): string {
   return (
     process.env.NEXT_PUBLIC_API_URL_1RM26 ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    resolveLocalFallback()
+    "https://vtu-whatnow-25.onrender.com"
   );
 }
 
