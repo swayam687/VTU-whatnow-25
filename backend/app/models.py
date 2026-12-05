@@ -324,6 +324,24 @@ class PushSubscription(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class SystemSetting(Base):
+    __tablename__ = "system_settings"
+
+    key = Column(String, primary_key=True, index=True)
+    value = Column(String, nullable=False, default="false")
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class PresetAvatar(Base):
+    __tablename__ = "preset_avatars"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    category = Column(String, index=True, nullable=False)
+    label = Column(String, default="")
+    image_data = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 
 
 

@@ -52,7 +52,9 @@ def get_current_ist_week_bounds() -> Tuple[int, int, datetime]:
     return iso_year, iso_week, week_start_utc
 import csv
 import io
-from fastapi import FastAPI, Depends, HTTPException, Query, Header, Request, Response
+import base64
+from fastapi import FastAPI, Depends, HTTPException, Query, Header, Request, Response, UploadFile, File, Form
+from pydantic import BaseModel, ConfigDict
 from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -87,6 +89,8 @@ from .models import (
     StudyResourceUpvote,
     VtuCircular,
     PushSubscription,
+    SystemSetting,
+    PresetAvatar,
 )
 
 from .schemas import (
@@ -954,6 +958,178 @@ def verify_admin(req: AdminVerifyRequest, request: Request):
 
 
 # -------------------------------------------------------------
+# System Settings (NO-CAPTCHA Mode) & Preset Avatar Gallery
+# -------------------------------------------------------------
+
+def is_no_captcha_enabled(db: Session) -> bool:
+    try:
+        row = db.query(SystemSetting).filter(SystemSetting.key == "no_captcha_mode").first()
+        return bool(row and str(row.value).strip().lower() in ("true", "1", "yes", "on"))
+    except Exception:
+        return False
+
+
+class AdminSettingsUpdate(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    no_captcha_mode: Optional[bool] = None
+    no_captcha: Optional[bool] = None
+    captcha_disabled: Optional[bool] = None
+    captcha_off: Optional[bool] = None
+    disable_captcha: Optional[bool] = None
+    enabled: Optional[bool] = None
+
+
+@app.get("/api/settings")
+@app.get("/api/admin/settings")
+def get_system_settings(db: Session = Depends(get_db)):
+    no_captcha = is_no_captcha_enabled(db)
+    return {
+        "ok": True,
+        "no_captcha_mode": no_captcha,
+        "no_captcha": no_captcha,
+        "captcha_disabled": no_captcha,
+        "captcha_off": no_captcha,
+    }
+
+
+@app.patch("/api/admin/settings", dependencies=[Depends(require_admin)])
+@app.post("/api/admin/settings", dependencies=[Depends(require_admin)])
+@app.put("/api/admin/settings", dependencies=[Depends(require_admin)])
+def update_system_settings(req: AdminSettingsUpdate, db: Session = Depends(get_db)):
+    candidates = [
+        req.no_captcha_mode,
+        req.no_captcha,
+        req.captcha_disabled,
+        req.captcha_off,
+        req.disable_captcha,
+        req.enabled,
+    ]
+    new_val = next((v for v in candidates if v is not None), None)
+    if new_val is None:
+        raw = req.model_dump()
+        for _, v in raw.items():
+            if isinstance(v, bool):
+                new_val = v
+                break
+    if new_val is None:
+        new_val = not is_no_captcha_enabled(db)
+
+    row = db.query(SystemSetting).filter(SystemSetting.key == "no_captcha_mode").first()
+    val_str = "true" if bool(new_val) else "false"
+    if row:
+        row.value = val_str
+        row.updated_at = datetime.utcnow()
+    else:
+        row = SystemSetting(key="no_captcha_mode", value=val_str)
+        db.add(row)
+    db.commit()
+
+    return {
+        "ok": True,
+        "no_captcha_mode": bool(new_val),
+        "no_captcha": bool(new_val),
+        "captcha_disabled": bool(new_val),
+        "captcha_off": bool(new_val),
+    }
+
+
+@app.get("/api/avatars/presets")
+def list_preset_avatars(category: Optional[str] = Query(default=None), db: Session = Depends(get_db)):
+    q = db.query(PresetAvatar)
+    if category and category.strip() and category.strip().lower() != "all":
+        q = q.filter(func.lower(PresetAvatar.category) == category.strip().lower())
+    rows = q.order_by(PresetAvatar.created_at.desc()).all()
+    categories = sorted({r.category for r in db.query(PresetAvatar.category).distinct().all() if r.category})
+    presets = [
+        {
+            "id": r.id,
+            "category": r.category,
+            "label": r.label or "",
+            "image_data": r.image_data,
+            "image_url": r.image_data,
+            "url": r.image_data,
+            "created_at": to_utc_iso(r.created_at),
+        }
+        for r in rows
+    ]
+    return {
+        "ok": True,
+        "presets": presets,
+        "avatars": presets,
+        "categories": categories,
+    }
+
+
+@app.post("/api/admin/avatars/presets", dependencies=[Depends(require_admin)])
+async def create_preset_avatar(request: Request, db: Session = Depends(get_db)):
+    content_type = (request.headers.get("content-type") or "").lower()
+    category = "General"
+    label = ""
+    image_data = ""
+
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        category = str(form.get("category") or "General").strip() or "General"
+        label = str(form.get("label") or "").strip()
+        file_obj = form.get("file") or form.get("image")
+        if file_obj is not None and hasattr(file_obj, "read"):
+            raw_bytes = await file_obj.read()
+            mime = getattr(file_obj, "content_type", None) or "image/webp"
+            b64 = base64.b64encode(raw_bytes).decode("ascii")
+            image_data = f"data:{mime};base64,{b64}"
+            if not label and getattr(file_obj, "filename", None):
+                label = str(file_obj.filename).rsplit(".", 1)[0]
+        else:
+            image_data = str(form.get("image_data") or form.get("image_url") or form.get("url") or "").strip()
+    else:
+        body = await request.json()
+        category = str(body.get("category") or "General").strip() or "General"
+        label = str(body.get("label") or "").strip()
+        image_data = str(
+            body.get("image_data")
+            or body.get("image_url")
+            or body.get("data_url")
+            or body.get("url")
+            or ""
+        ).strip()
+
+    if not image_data:
+        raise HTTPException(status_code=400, detail="Avatar image_data or file is required.")
+
+    preset = PresetAvatar(
+        category=sanitize_text(category)[:80] or "General",
+        label=sanitize_text(label)[:120],
+        image_data=image_data,
+    )
+    db.add(preset)
+    db.commit()
+    db.refresh(preset)
+
+    return {
+        "ok": True,
+        "preset": {
+            "id": preset.id,
+            "category": preset.category,
+            "label": preset.label or "",
+            "image_data": preset.image_data,
+            "image_url": preset.image_data,
+            "url": preset.image_data,
+            "created_at": to_utc_iso(preset.created_at),
+        },
+    }
+
+
+@app.delete("/api/admin/avatars/presets/{preset_id}", dependencies=[Depends(require_admin)])
+def delete_preset_avatar(preset_id: int, db: Session = Depends(get_db)):
+    preset = db.query(PresetAvatar).filter(PresetAvatar.id == preset_id).first()
+    if not preset:
+        raise HTTPException(status_code=404, detail="Preset avatar not found.")
+    db.delete(preset)
+    db.commit()
+    return {"ok": True, "deleted_id": preset_id}
+
+
+# -------------------------------------------------------------
 # Student Authentication & USN Ownership Endpoints
 # -------------------------------------------------------------
 
@@ -1052,8 +1228,9 @@ async def login_or_register(req: AuthLoginRequest, request: Request, db: Session
         student.is_claimed = True
 
     # Case 2: User IS in the database & password is verified.
-    # Check if there is an active/pending ScrapeTarget in the crowdsourced queue:
-    target_info = ondemand_scraper.get_next_scrape_target(db)
+    # Check if NO-CAPTCHA mode is enabled OR if there is no pending ScrapeTarget:
+    no_captcha = is_no_captcha_enabled(db)
+    target_info = None if no_captcha else ondemand_scraper.get_next_scrape_target(db)
 
     # If NO crowdsource target queued by admin, verified students log in immediately!
     if not target_info:
@@ -1265,6 +1442,29 @@ async def faculty_login(
                 department=faculty.department,
             ),
             message="Faculty security verification verified.",
+        )
+
+    # Stage 1: If NO-CAPTCHA mode is enabled, log faculty in immediately without captcha!
+    if is_no_captcha_enabled(db):
+        login_log = FacultyLoginLog(
+            faculty_username=faculty.username,
+            timestamp=datetime.utcnow(),
+            ip_address=client_ip,
+        )
+        db.add(login_log)
+        db.commit()
+        token = create_faculty_jwt(faculty)
+        return FacultyLoginResponse(
+            ok=True,
+            require_captcha=False,
+            token=token,
+            status="authenticated",
+            faculty=FacultyInfo(
+                username=faculty.username,
+                name=faculty.name,
+                department=faculty.department,
+            ),
+            message="Faculty login successful (NO-CAPTCHA mode).",
         )
 
     # Stage 1: Check credentials and trigger crowdsourced VTU captcha challenge
@@ -2798,21 +2998,22 @@ def compare_students(
     if (not allow_comp_1 and not is_owner_1) or (not allow_comp_2 and not is_owner_2):
         raise HTTPException(status_code=403, detail="One or both students have opted out of direct comparisons.")
 
-    # Atomic credit deduction: prevents check-then-write race condition across multiple tabs
-    rows_affected = db.query(Student).filter(
-        Student.usn == current_usn,
-        Student.comparison_credits > 0
-    ).update(
-        {Student.comparison_credits: Student.comparison_credits - 1},
-        synchronize_session="fetch"
-    )
-    db.commit()
-
-    if rows_affected == 0:
-        raise HTTPException(
-            status_code=403,
-            detail="CAPTCHA_REQUIRED"
+    if not is_no_captcha_enabled(db):
+        # Atomic credit deduction: prevents check-then-write race condition across multiple tabs
+        rows_affected = db.query(Student).filter(
+            Student.usn == current_usn,
+            Student.comparison_credits > 0
+        ).update(
+            {Student.comparison_credits: Student.comparison_credits - 1},
+            synchronize_session="fetch"
         )
+        db.commit()
+
+        if rows_affected == 0:
+            raise HTTPException(
+                status_code=403,
+                detail="CAPTCHA_REQUIRED"
+            )
 
     db.refresh(user_student)
 
@@ -3123,7 +3324,7 @@ def get_secure_stats(
     current_faculty = verify_faculty_jwt(fac_token, db) if fac_token else None
     is_faculty = bool(current_faculty)
 
-    is_privileged = bool(is_admin or is_faculty)
+    is_privileged = bool(is_admin or is_faculty or is_no_captcha_enabled(db))
 
     # Captcha Session Verification:
     # Must solve captcha on every single view unless viewer is privileged faculty/admin.
