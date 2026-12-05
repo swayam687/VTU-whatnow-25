@@ -528,34 +528,34 @@ def init_db():
                 if db.query(models.VtuCircular).count() == 0:
                     default_circulars = [
                         models.VtuCircular(
-                            title="VTU Odd Semester SEE Timetable (Jan/Feb 2025)",
-                            published_date="Jan 05, 2025",
+                            title="VTU 1st & 2nd Semester BE/BTech SEE Timetable (2025/2026 Batch)",
+                            published_date="Dec 01, 2026",
                             category="Timetable",
                             vtu_url="https://vtu.ac.in/en/category/examination/",
-                            summary_bullet_1="Theory examinations for 3rd, 5th, and 7th semester BE/BTech commence from January 12th.",
-                            summary_bullet_2="Practical examinations scheduled between Dec 28 and Jan 08. Check student portal for hall tickets."
+                            summary_bullet_1="Theory examinations for 1st & 2nd semester Physics & Chemistry Cycle commence as per VTU academic calendar.",
+                            summary_bullet_2="Practical / Lab exams scheduled prior to theory SEE. Collect hall tickets from the department."
                         ),
                         models.VtuCircular(
-                            title="Revaluation & Photocopy Submission Window",
-                            published_date="Jan 02, 2025",
+                            title="Revaluation & Photocopy Submission Window (1st Year)",
+                            published_date="Nov 25, 2026",
                             category="Revaluation",
                             vtu_url="https://vtu.ac.in/en/category/examination/",
-                            summary_bullet_1="Applications for photocopy and revaluation of Even Semester 2024 results open through college portal.",
-                            summary_bullet_2="Strict deadline: Friday 5:00 PM. No penalty extensions will be entertained by the university."
+                            summary_bullet_1="Applications for photocopy and revaluation of 1st/2nd Semester results open through college portal.",
+                            summary_bullet_2="Submit within the notified VTU deadline; late submissions are not accepted."
                         ),
                         models.VtuCircular(
-                            title="2022 Scheme Model Question Papers & Blueprints",
-                            published_date="Dec 28, 2024",
+                            title="2025 Scheme 1st Year Model Question Papers & Blueprints",
+                            published_date="Nov 18, 2026",
                             category="Exams",
                             vtu_url="https://vtu.ac.in/en/model-question-paper-b-e-b-tech-programme/",
-                            summary_bullet_1="VTU publishes official 2022 Scheme question banks and module-wise blueprints for 3rd & 5th semesters.",
+                            summary_bullet_1="VTU publishes official 2025 Scheme question banks and module-wise blueprints for 1st & 2nd semesters.",
                             summary_bullet_2="SEE external paper duration is 3 hours with 5 modules; internal choice provided for each module."
                         ),
                     ]
                     for circ in default_circulars:
                         db.add(circ)
                     db.commit()
-                    print("✅ Seeded initial VTU circulars.")
+                    print("✅ Seeded initial VTU circulars (1RM26 Juniors).")
         except Exception as circ_err:
             print(f"⚠️ VTU circulars seed notice: {circ_err}")
 
@@ -629,11 +629,190 @@ def init_db():
                             upvotes=39,
                             is_verified=True
                         ),
+                        models.StudyResource(
+                            subject_code="1BMATS201",
+                            module_number=0,
+                            title="Numerical Methods (2nd Sem) Complete Notes & Solved PYQs",
+                            description="Vector calculus, differential equations, Laplace transforms, and numerical integration.",
+                            resource_type="notes",
+                            file_url="https://drive.google.com",
+                            contributor_name="Prof. Kulkarni (Maths)",
+                            contributed_by_usn="faculty",
+                            is_faculty=True,
+                            upvotes=34,
+                            is_verified=True
+                        ),
+                        models.StudyResource(
+                            subject_code="1BCEDS103",
+                            module_number=0,
+                            title="Computer-Aided Engineering Drawing (CAED) Projection Sheets",
+                            description="Orthographic projections, isometric views, and Solid Edge practice problems for 1st Sem.",
+                            resource_type="notes",
+                            file_url="https://drive.google.com",
+                            contributor_name="Mech Dept Lab",
+                            contributed_by_usn="faculty",
+                            is_faculty=True,
+                            upvotes=28,
+                            is_verified=True
+                        ),
+                        models.StudyResource(
+                            subject_code="1BAIA203",
+                            module_number=0,
+                            title="Introduction to AI & Applications (2nd Sem) Module-Wise Notes",
+                            description="Search algorithms, knowledge representation, machine learning basics, and VTU PYQs.",
+                            resource_type="notes",
+                            file_url="https://drive.google.com",
+                            contributor_name="AI & ML Dept",
+                            contributed_by_usn="faculty",
+                            is_faculty=True,
+                            upvotes=29,
+                            is_verified=True
+                        ),
+                        models.StudyResource(
+                            subject_code="1BESC104E",
+                            module_number=0,
+                            title="Essentials of Information Technology (1st Sem) Question Bank",
+                            description="Networking basics, OS fundamentals, DBMS overview, and cloud concepts.",
+                            resource_type="question_bank",
+                            file_url="https://drive.google.com",
+                            contributor_name="CSE Dept",
+                            contributed_by_usn="1RM26CS001",
+                            is_faculty=False,
+                            upvotes=21,
+                            is_verified=True
+                        ),
+                        models.StudyResource(
+                            subject_code="1BESC204C",
+                            module_number=0,
+                            title="Introduction to Electronics & Communication (2nd Sem) Notes",
+                            description="Diodes, BJTs, operational amplifiers, digital logic gates, and communication systems.",
+                            resource_type="notes",
+                            file_url="https://drive.google.com",
+                            contributor_name="ECE Dept",
+                            contributed_by_usn="faculty",
+                            is_faculty=True,
+                            upvotes=26,
+                            is_verified=True
+                        ),
+                        models.StudyResource(
+                            subject_code="1BPOPL107",
+                            module_number=0,
+                            title="C Programming Lab (1BPOPL107) All 12 Lab Programs & Viva Q&A",
+                            description="Complete executable C lab programs with sample outputs and viva questions.",
+                            resource_type="pyq",
+                            file_url="https://drive.google.com",
+                            contributor_name="CSE Lab Rep",
+                            contributed_by_usn="1RM26CS012",
+                            is_faculty=False,
+                            upvotes=33,
+                            is_verified=True
+                        ),
+                        models.StudyResource(
+                            subject_code="1BENG206",
+                            module_number=0,
+                            title="Communication Skills & Technical Writing (2nd Sem) Guide",
+                            description="Grammar, comprehension, technical report writing, and VTU model papers.",
+                            resource_type="notes",
+                            file_url="https://drive.google.com",
+                            contributor_name="Humanities Dept",
+                            contributed_by_usn="faculty",
+                            is_faculty=True,
+                            upvotes=19,
+                            is_verified=True
+                        ),
+                        models.StudyResource(
+                            subject_code="1BICO207",
+                            module_number=0,
+                            title="Indian Constitution & Engineering Ethics (NCMC) MCQ Bank",
+                            description="Module-wise MCQs and summary notes for 1BICO207.",
+                            resource_type="question_bank",
+                            file_url="https://drive.google.com",
+                            contributor_name="VTU Central Library Rep",
+                            contributed_by_usn=None,
+                            is_faculty=True,
+                            upvotes=22,
+                            is_verified=True
+                        ),
                     ]
                     for res in default_resources:
                         db.add(res)
                     db.commit()
-                    print("✅ Seeded initial study resources (1RM26 Juniors 1st/2nd Sem).")
+                    print("✅ Seeded initial study resources (1RM26 Juniors Sem 1 & Sem 2).")
+
+                    # One-time demo students for 1RM26 Juniors (only on very first fresh DB boot)
+                    # Once deleted from /admin, StudyResource.count() > 0 prevents re-seeding.
+                    if db.query(models.Student).count() == 0:
+                        demo_students = [
+                            ("1RM26CS001", "Aarav Sharma (Demo)", "CSE", 2026, [
+                                ("1BMATS101", 46, 44), ("1BPHYS102", 45, 42), ("1BCEDS103", 44, 41),
+                                ("1BEIT105", 47, 45), ("1BESC104E", 43, 40), ("1BPOPL107", 48, 46),
+                            ]),
+                            ("1RM26CD001", "Diya Nair (Demo)", "DS", 2026, [
+                                ("1BMATS101", 45, 41), ("1BPHYS102", 44, 40), ("1BCEDS103", 42, 39),
+                                ("1BEIT105", 46, 43), ("1BESC104E", 44, 38), ("1BPOPL107", 47, 44),
+                            ]),
+                            ("1RM26IS001", "Rohan Verma (Demo)", "ISE", 2026, [
+                                ("1BMATS101", 43, 38), ("1BPHYS102", 41, 37), ("1BCEDS103", 40, 36),
+                                ("1BEIT105", 44, 41), ("1BESC104E", 42, 37), ("1BPOPL107", 45, 42),
+                            ]),
+                            ("1RM26CI001", "Ananya Rao (Demo)", "AIML", 2026, [
+                                ("1BMATS101", 47, 45), ("1BPHYS102", 46, 44), ("1BCEDS103", 45, 43),
+                                ("1BEIT105", 48, 46), ("1BESC104E", 46, 42), ("1BPOPL107", 49, 47),
+                            ]),
+                            ("1RM26EC001", "Karthik Hegde (Demo)", "ECE", 2026, [
+                                ("1BMATS101", 40, 35), ("1BPHYS102", 39, 34), ("1BCEDS103", 38, 33),
+                                ("1BEIT105", 41, 36), ("1BESC104E", 39, 34), ("1BPOPL107", 42, 38),
+                            ]),
+                            ("1RM26CS002", "Sneha Kulkarni (Demo)", "CSE", 2026, [
+                                ("1BMATS101", 42, 37), ("1BPHYS102", 40, 36), ("1BCEDS103", 41, 35),
+                                ("1BEIT105", 43, 39), ("1BESC104E", 40, 35), ("1BPOPL107", 44, 40),
+                            ]),
+                        ]
+                        from .services.vtu_credits import calculate_student_gpa_summary
+                        for d_usn, d_name, d_branch, d_batch, d_marks in demo_students:
+                            tot = sum(i + e for _, i, e in d_marks)
+                            mx = len(d_marks) * 100
+                            pct = round((tot / mx) * 100, 2)
+                            student_obj = models.Student(
+                                usn=d_usn,
+                                name=d_name,
+                                branch=d_branch,
+                                batch=d_batch,
+                                total_marks=tot,
+                                max_marks=mx,
+                                percentage=pct,
+                                cgpa=round(pct / 10.0, 2),
+                                total_backlogs=0,
+                            )
+                            db.add(student_obj)
+                            db.flush()
+                            mark_dicts = []
+                            for code, im, em in d_marks:
+                                if not db.query(models.Subject).filter(models.Subject.code == code).first():
+                                    db.add(models.Subject(code=code, name=code))
+                                    db.flush()
+                                m_obj = models.Mark(
+                                    usn=d_usn,
+                                    subject_code=code,
+                                    semester="1",
+                                    internal_marks=im,
+                                    external_marks=em,
+                                    total=im + em,
+                                    max_marks=100,
+                                    status="P",
+                                )
+                                db.add(m_obj)
+                                mark_dicts.append({
+                                    "subject_code": code,
+                                    "total": im + em,
+                                    "max_marks": 100,
+                                    "status": "P",
+                                    "semester": "1",
+                                })
+                            gpa_info = calculate_student_gpa_summary(mark_dicts)
+                            student_obj.cgpa = gpa_info.get("cgpa", student_obj.cgpa)
+                        db.commit()
+                        print("✅ Seeded 6 demo 1RM26 Juniors students (deletable from /admin).")
         except Exception as res_err:
             print(f"⚠️ Study resources seed notice: {res_err}")
 
